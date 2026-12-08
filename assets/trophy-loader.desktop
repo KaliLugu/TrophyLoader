@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Trophy Loader
+Comment=Mod manager
+Comment[fr]=Gestionnaire de mods
+Exec=trophy-loader
+Icon=trophy-loader
+Terminal=false
+Categories=Game;
+Keywords=mods;modpacks;trophy;
+StartupWMClass=trophy-loader
