@@ -70,7 +70,7 @@ Problem with a mod? [Report it](https://github.com/KaliLugu/tt3-mod-db/issues/ne
 - [x] Ghostrider mod
 - [x] Automatic Trophy Loader updates
 - [x] Windows and Linux
-- [ ] First public release
+- [x] First public release (v0.2.0)
 
 An idea, a bug? [Open an issue](https://github.com/KaliLugu/TrophyLoader/issues/new).
 
