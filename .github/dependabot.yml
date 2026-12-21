@@ -1,0 +1,25 @@
+version: 2
+updates:
+  # Les préfixes donnent des titres de PR conformes à pr-title.yml :
+  # « chore(deps): bump … » et « ci(deps): bump … ».
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      cargo-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]
