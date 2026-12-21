@@ -1,0 +1,91 @@
+name: Release
+
+# Pousser un tag `vX.Y.Z` (identique à la version de Cargo.toml) compile Linux et Windows
+# et publie la release. Les noms des exécutables sont ceux qu'attend src/self_update.rs.
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          # 22.04 plutôt que latest : un binaire lié à une glibc plus ancienne tourne
+          # sur plus de distributions.
+          - os: ubuntu-22.04
+            asset: trophy-loader-linux-x86_64
+            binary: trophy-loader
+          - os: windows-latest
+            asset: trophy-loader-windows-x86_64.exe
+            binary: trophy-loader.exe
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Vérifier que le tag correspond à Cargo.toml
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [[ "$TAG" != "v$version" ]]; then
+            echo "::error::Le tag $TAG ne correspond pas à la version $version de Cargo.toml"
+            exit 1
+          fi
+
+      - name: Dépendances système
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev \
+            libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+
+      - name: Toolchain Rust
+        shell: bash
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - name: Tests
+        shell: bash
+        run: cargo test --locked
+
+      - name: Compilation
+        shell: bash
+        run: |
+          cargo build --release --locked
+          mkdir dist
+          cp "target/release/${{ matrix.binary }}" "dist/${{ matrix.asset }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Trophy Loader $TAG" \
+            --generate-notes \
+            --verify-tag
