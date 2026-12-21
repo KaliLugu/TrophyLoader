@@ -1,0 +1,13 @@
+# DLL Windows sans CRT (no_std + alloc), compilée depuis Linux avec le rustc du système :
+#   rust-src (pacman -S rust-src) fournit core et alloc pour la cible ; RUSTC_BOOTSTRAP=1 (posé
+#   par construire.sh) autorise -Zbuild-std ; l'édition de liens passe par lld-link.
+[build]
+target = "x86_64-pc-windows-msvc"
+
+[unstable]
+build-std = ["core", "alloc"]
+build-std-features = ["compiler-builtins-mem"]
+
+[target.x86_64-pc-windows-msvc]
+linker = "lld-link"
+rustflags = ["-Clink-arg=/NODEFAULTLIB", "-Clink-arg=/ENTRY:DllMain"]
