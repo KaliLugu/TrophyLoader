@@ -1,0 +1,28 @@
+name: Titre de PR
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier le format Conventional Commits
+        # Le titre passe par une variable d'environnement, jamais interpolé dans le script.
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+          pattern="^(${types})(\([a-z0-9._/-]+\))?!?: [^ ].{0,99}$"
+          if [[ "$TITLE" =~ $pattern ]]; then
+            echo "OK : $TITLE"
+          else
+            echo "::error::Titre invalide : « $TITLE »"
+            echo "Format attendu : <type>(<scope optionnel>): <description>"
+            echo "Types : ${types//|/, }"
+            echo "Exemples : « feat: mise à jour auto au démarrage », « fix(net)!: timeout des releases »"
+            exit 1
+          fi
