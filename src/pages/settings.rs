@@ -8,7 +8,8 @@ use crate::{
     theme,
 };
 
-pub fn show(ui: &mut Ui, settings: &mut Settings) {
+/// `found` : le jeu est bien dans le dossier choisi.
+pub fn show(ui: &mut Ui, settings: &mut Settings, found: bool) {
     ui.heading(tx().settings);
     ui.add_space(18.0);
 
@@ -34,6 +35,8 @@ pub fn show(ui: &mut Ui, settings: &mut Settings) {
     let folder = settings.game_folder.trim();
     if !folder.is_empty() && !Path::new(folder).is_dir() {
         ui.label(RichText::new(tx().folder_missing).color(theme::ERROR));
+    } else if !folder.is_empty() && !found {
+        ui.label(RichText::new(tx().folder_not_game).color(theme::ERROR));
     }
     ui.add_space(24.0);
 

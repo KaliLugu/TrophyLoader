@@ -98,7 +98,31 @@ texts! {
     files: "Fichiers", "Files";
     more_files: "et {n} autres", "and {n} more";
 
-    explore_wip: "En travaux", "Under construction";
+    version: "Version {version}", "Version {version}";
+    by: "par {authors}", "by {authors}";
+    untested: "Pas encore testé en jeu par son auteur.", "Not tested in game by its author yet.";
+    has_native: "Contient du code natif : {dll}", "Contains native code: {dll}";
+    patches: "Modifie en mémoire : {dll}", "Patches in memory: {dll}";
+    not_a_mod: "Ce zip n'est pas un mod TT3 valide.", "This zip isn't a valid TT3 mod.";
+    options: "Options", "Options";
+    defaults: "Valeurs par défaut", "Reset to defaults";
+
+    apply: "Appliquer au jeu", "Apply to game";
+    pending: "Des changements attendent d'être appliqués au jeu.", "Some changes haven't been applied to the game yet.";
+    choose_game: "Choisis le dossier du jeu pour y installer tes mods.", "Choose the game folder to install your mods into it.";
+    preparing: "Préparation des mods…", "Preparing mods…";
+    applying: "Installation dans le jeu… {n} / {all} fichiers", "Installing into the game… {n} / {all} files";
+    applied: "Le jeu est à jour avec tes mods.", "The game is up to date with your mods.";
+    needs_modloader: "{name} : ses fichiers et ses DLL sont en place, mais sa partie Lua en jeu (demarrer) n'est pas encore gérée par le modloader.", "{name}: its files and DLLs are in place, but its in-game Lua part (demarrer) isn't supported by the modloader yet.";
+
+    refresh: "Actualiser", "Refresh";
+    install_mod: "Installer", "Install";
+    update_mod: "Mettre à jour", "Update";
+    installed_mod: "Installé", "Installed";
+    needs_update: "Demande un Trophy Loader plus récent", "Needs a newer Trophy Loader";
+    native_warning: "Contient du code natif : ne l'installe que si tu fais confiance à son auteur.", "Contains native code: only install it if you trust its author.";
+    db_empty: "Aucun mod dans la base pour l'instant.", "No mods in the database yet.";
+    db_newer: "La base de mods a changé de format : mets Trophy Loader à jour.", "The mod database changed format: update Trophy Loader.";
     db_loading: "Connexion à la base de mods…", "Connecting to the mod database…";
     db_missing: "Dépôt de la base de mods introuvable", "Mod database repository not found";
     db_missing_help: "Impossible de récupérer index.json (erreur {code}).", "Couldn't fetch index.json (error {code}).";
@@ -108,16 +132,57 @@ texts! {
     game_folder: "Dossier de Tourist Trophy 3", "Tourist Trophy 3 folder";
     game_folder_hint: "Aucun dossier choisi", "No folder selected";
     browse: "Parcourir", "Browse";
+    folder_not_game: "TT3.exe n'est pas dans ce dossier.", "TT3.exe isn't in this folder.";
     folder_missing: "Ce dossier n'existe pas.", "This folder doesn't exist.";
     language: "Langue", "Language";
 
     ghost_text: "Une GSX-R noire, sans assistance, sur une grande autoroute travaillée comme les autoroutes européennes. Tout se passe sur le sec.", "A black GSX-R with no rider aids, on a long motorway modelled on real European ones. Dry roads only.";
-    coming_soon: "Bientôt disponible", "Coming soon";
+    checking: "Vérification…", "Checking…";
+    check_updates: "Vérifier les mises à jour", "Check for updates";
+    install: "Installer {version} ({size})", "Install {version} ({size})";
+    update_to: "Mettre à jour vers {version} ({size})", "Update to {version} ({size})";
+    downloading: "Téléchargement… {n} %", "Downloading… {n}%";
+    installed: "{version} installée", "{version} installed";
+    up_to_date: "{version} installée, à jour", "{version} installed, up to date";
+
+    app_update_title: "Trophy Loader {version} est disponible", "Trophy Loader {version} is available";
+    app_update_text: "Tu as la version {current}. Le téléchargement fait {size} ; tes mods et réglages sont conservés.", "You have version {current}. The download is {size}; your mods and settings are kept.";
+    app_update_now: "Mettre à jour", "Update";
+    later: "Plus tard", "Later";
+    app_updating: "Mise à jour de Trophy Loader…", "Updating Trophy Loader…";
+    app_updated: "Mise à jour installée. Elle s'appliquera au prochain lancement.", "Update installed. It takes effect on the next launch.";
+    restart: "Redémarrer", "Restart";
+    app_update_failed: "La mise à jour a échoué", "The update failed";
+    err_app_changed: "Le fichier téléchargé ne correspond pas à la release.", "The downloaded file doesn't match the release.";
 
     err_open: "Impossible d'ouvrir {name} : {err}", "Couldn't open {name}: {err}";
     err_not_zip: "{name} n'est pas un .zip lisible.", "{name} isn't a readable .zip.";
-    err_empty: "{name} est vide.", "{name} is empty.";
+    err_mod: "{name} : {err}", "{name}: {err}";
+    err_no_manifest: "pas un mod TT3 (il faut un seul mod.toml, à la racine ou dans un dossier)", "not a TT3 mod (it needs a single mod.toml, at the root or in a folder)";
+    err_format: "format {format} trop récent, mets Trophy Loader à jour", "format {format} is too recent, update Trophy Loader";
+    err_value: "« {key} » manque ou n'est pas valide", "“{key}” is missing or invalid";
+    err_path: "emplacement interdit : {path}", "forbidden location: {path}";
+    err_duplicate: "fichier en double : {path}", "duplicate file: {path}";
+    err_dll: "DLL absente, ou non déclarée dans mod.toml : {path}", "DLL missing, or not declared in mod.toml: {path}";
+    err_image: "image refusée (format, proportions ou taille) : {path}", "image refused (format, proportions or size): {path}";
+    err_too_big: "fichier trop gros : {path}", "file too big: {path}";
+    err_dependency: "{name} a besoin du mod {needed}. Importe-le ou active-le.", "{name} needs the mod {needed}. Import or enable it.";
+    err_incompatible: "{a} et {b} ne vont pas ensemble. Désactive l'un des deux.", "{a} and {b} don't work together. Disable one of them.";
+    err_conflict: "{a} et {b} remplacent le même fichier ({path}). Désactive l'un des deux.", "{a} and {b} replace the same file ({path}). Disable one of them.";
+    err_order: "Des mods demandent chacun à passer après l'autre.", "Some mods each ask to come after the other.";
+    err_running: "Ferme le jeu avant d'appliquer les mods.", "Close the game before applying mods.";
+    err_no_game: "Le jeu n'est pas dans {path}.", "The game isn't in {path}.";
+    err_pkg: "{name} est illisible : {err}", "{name} is unreadable: {err}";
+    err_journal: "Le journal de Trophy Loader dans le dossier du jeu est illisible : {err}", "Trophy Loader's journal in the game folder is unreadable: {err}";
+    err_written: "le fichier écrit ne correspond pas au mod", "the written file doesn't match the mod";
+    err_undone: "{err}. Le jeu a été remis sans les mods de Trophy Loader.", "{err}. The game was put back without Trophy Loader's mods.";
+    err_not_undone: "{err}. Des fichiers n'ont pas pu être remis en place ({undo}) : réessaie avant de lancer le jeu.", "{err}. Some files couldn't be put back ({undo}): try again before starting the game.";
     err_copy: "Impossible de copier {name} : {err}", "Couldn't copy {name}: {err}";
+    err_release: "Impossible de vérifier la dernière version : {err}", "Couldn't check the latest version: {err}";
+    err_no_zip: "La dernière release ne contient pas le mod.", "The latest release doesn't contain the mod.";
+    err_changed: "Le fichier de l'auteur n'est plus celui annoncé. Réessaie plus tard, le temps que la base se mette à jour.", "The author's file is no longer the announced one. Try again later, once the database has caught up.";
+    err_details: "Impossible de lire la présentation du mod : {err}", "Couldn't read the mod's presentation: {err}";
+    err_download: "Téléchargement interrompu : {err}", "Download failed: {err}";
     err_save: "Impossible d'enregistrer : {err}", "Couldn't save: {err}";
 }
 

@@ -13,7 +13,7 @@ use eframe::egui::{
 };
 use image::{DynamicImage, ImageDecoder, ImageReader};
 
-use crate::{net, storage};
+use crate::{archive::Archive, library::ModId, net, storage};
 
 /// Adresses de la bannière Ghostrider, essayées dans l'ordre.
 const GHOSTRIDER_URLS: [&str; 2] = [
@@ -63,6 +63,17 @@ fn load_ghostrider() -> Option<DynamicImage> {
             Some(image)
         })
     })
+}
+
+/// La bannière d'un mod, lue dans son zip.
+pub fn mod_banner(ctx: &egui::Context, id: ModId) -> Option<TextureHandle> {
+    let mut archive = Archive::open(&storage::archive_path(id)).ok()?;
+    let path = archive.manifest.banner.clone()?;
+    texture(ctx, &archive.image(&path)?)
+}
+
+pub fn texture(ctx: &egui::Context, bytes: &[u8]) -> Option<TextureHandle> {
+    Some(upload(ctx, decode(bytes).ok()?))
 }
 
 /// Taille de l'image entière, la plus grande possible dans `max`.

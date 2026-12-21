@@ -1,8 +1,8 @@
-//! Runtime Lua pour les futurs scripts de mods. Rien ne l'utilise encore.
+//! Runtime Lua des scripts de mods (voir `setup.rs`).
 //!
 //! Un script vient d'un inconnu : il n'a accès ni aux fichiers, ni au système,
-//! ni au réseau, et sa mémoire et son temps sont limités. Tout ce qu'il pourra
-//! faire devra être exposé explicitement, fonction par fonction.
+//! ni au réseau, et sa mémoire et son temps sont limités. Tout ce qu'il peut
+//! faire est exposé explicitement, fonction par fonction.
 //!
 //! Limite connue : le temps n'est contrôlé qu'entre deux instructions Lua. Un
 //! motif très coûteux dans `string.find` peut donc bloquer : ne pas lancer de
@@ -14,8 +14,9 @@ use mlua::{
     chunk::ChunkMode, Error, HookTriggers, Lua, LuaOptions, Result, StdLib, Value, VmState,
 };
 
-const MAX_MEMORY: usize = 64 << 20;
-const MAX_TIME: Duration = Duration::from_secs(2);
+/// Les scripts modifient des fichiers du jeu entiers, dont certains font 30 Mo.
+const MAX_MEMORY: usize = 256 << 20;
+const MAX_TIME: Duration = Duration::from_secs(20);
 
 /// Tout ce qui n'est pas dans cette liste est retiré. Absents volontaires :
 /// - `os`, `io`, `package`, `require`, `debug`, `dofile`, `loadfile` : accès au système ;
@@ -82,12 +83,12 @@ impl Runtime {
         Ok(Self { lua })
     }
 
-    /// Exécute un script. `name` sert dans les messages d'erreur.
-    pub fn run(&self, name: &str, source: &str) -> Result<()> {
-        self.run_for(name, source, MAX_TIME)
+    /// Exécute `work` en limitant le temps de tous les scripts qu'il lance.
+    pub fn limited<R>(&self, work: impl FnOnce(&Lua) -> Result<R>) -> Result<R> {
+        self.limited_to(MAX_TIME, work)
     }
 
-    fn run_for(&self, name: &str, source: &str, time: Duration) -> Result<()> {
+    fn limited_to<R>(&self, time: Duration, work: impl FnOnce(&Lua) -> Result<R>) -> Result<R> {
         let deadline = Instant::now() + time;
         self.lua.set_hook(HookTriggers::new().every_nth_instruction(1000), move |lua, _| {
             if Instant::now() < deadline {
@@ -98,9 +99,14 @@ impl Runtime {
             lua.set_hook(HookTriggers::new().every_nth_instruction(1), |_, _| Err(timeout()))?;
             Err(timeout())
         })?;
-        // Texte uniquement : le bytecode n'est pas vérifié par Lua.
-        self.lua.load(source).set_name(name).set_mode(ChunkMode::Text).exec()
+        work(&self.lua)
     }
+}
+
+/// Exécute un script et renvoie sa valeur. `name` sert dans les messages d'erreur.
+pub fn eval(lua: &Lua, name: &str, source: &[u8]) -> Result<Value> {
+    // Texte uniquement : le bytecode n'est pas vérifié par Lua.
+    lua.load(source).set_name(name).set_mode(ChunkMode::Text).eval()
 }
 
 fn timeout() -> Error {
@@ -111,8 +117,13 @@ fn timeout() -> Error {
 mod tests {
     use super::*;
 
+    fn run_in(runtime: &Runtime, source: &str) -> Result<()> {
+        let time = Duration::from_millis(200);
+        runtime.limited_to(time, |lua| eval(lua, "test", source.as_bytes()).map(drop))
+    }
+
     fn run(source: &str) -> Result<()> {
-        Runtime::new()?.run_for("test", source, Duration::from_millis(200))
+        run_in(&Runtime::new()?, source)
     }
 
     #[test]
@@ -157,8 +168,8 @@ mod tests {
     #[test]
     fn a_stopped_runtime_can_run_again() {
         let runtime = Runtime::new().unwrap();
-        assert!(runtime.run_for("a", "while true do end", Duration::from_millis(50)).is_err());
-        runtime.run("b", "local n = 0 for i = 1, 10000 do n = n + i end").unwrap();
+        assert!(run_in(&runtime, "while true do end").is_err());
+        run_in(&runtime, "local n = 0 for i = 1, 10000 do n = n + i end").unwrap();
     }
 
     #[test]

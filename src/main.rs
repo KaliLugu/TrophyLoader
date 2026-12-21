@@ -3,14 +3,24 @@
 
 mod app;
 mod archive;
+mod catalog;
+mod deploy;
+mod fetch;
+mod game;
 mod i18n;
 mod images;
 mod import;
+mod installer;
 mod library;
-#[allow(dead_code)] // pas encore branché
 mod lua;
+mod manifest;
+mod modloader;
 mod net;
 mod pages;
+mod pkg;
+mod release;
+mod self_update;
+mod setup;
 mod storage;
 mod theme;
 mod widgets;

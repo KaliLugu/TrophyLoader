@@ -11,8 +11,9 @@ use eframe::egui;
 
 use crate::{
     archive,
+    fetch::Version,
     i18n::{fill, tx},
-    library::{Library, ModInfo, Source},
+    library::{Library, ModInfo},
     storage,
 };
 
@@ -105,22 +106,25 @@ fn prepare(path: &Path, number: u32) -> Result<Ready, String> {
 }
 
 fn finish(ready: Ready, library: &mut Library) -> Result<String, String> {
-    let Ready { info, copy } = ready;
-    let name = info.name.clone();
-    let known = library.find_archive(&name).map(|m| m.id);
-    let id = known.unwrap_or_else(|| library.add_mod(Source::Archive, info.clone(), true));
-
-    if let Err(e) = fs::rename(&copy, storage::archive_path(id)) {
-        let _ = fs::remove_file(&copy);
-        if known.is_none() {
-            library.remove_mod(id);
-        }
-        return Err(fill(tx().err_copy, &[("name", &name), ("err", &e.to_string())]));
-    }
-    if let Some(m) = library.find_archive(&name) {
-        m.info = info;
-    }
-
-    let text = if known.is_some() { tx().updated } else { tx().imported };
+    let name = ready.info.name.clone();
+    let updated = store(ready.info, &ready.copy, None, library)?;
+    let text = if updated { tx().updated } else { tx().imported };
     Ok(fill(text, &[("name", &name)]))
+}
+
+/// Range un zip déjà copié dans le dossier de données. Vrai s'il met à jour un mod connu.
+pub fn store(
+    info: ModInfo,
+    copy: &Path,
+    release: Option<Version>,
+    library: &mut Library,
+) -> Result<bool, String> {
+    let known = info.manifest.as_ref().and_then(|new| library.find(&new.id)).map(|m| m.id);
+    let id = known.unwrap_or_else(|| library.next_free_id());
+    if let Err(e) = fs::rename(copy, storage::archive_path(id)) {
+        let _ = fs::remove_file(copy);
+        return Err(fill(tx().err_copy, &[("name", &info.name), ("err", &e.to_string())]));
+    }
+    library.put(info, release);
+    Ok(known.is_some())
 }

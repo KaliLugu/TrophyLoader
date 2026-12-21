@@ -1,6 +1,13 @@
 //! Les mods installés et les modpacks.
 
+use std::sync::Arc;
+
 use serde::{Deserialize, Serialize};
+
+use crate::{
+    fetch::Version,
+    manifest::{Manifest, OptionValues},
+};
 
 pub type ModId = u32;
 pub type PackId = u32;
@@ -13,6 +20,11 @@ pub struct ModInfo {
     pub size: u64,
     pub files: Vec<String>,
     pub file_count: usize,
+    /// Change dès que le contenu du mod change.
+    pub digest: u32,
+    /// Relu dans le zip à chaque lancement ; `None` si le zip n'est pas un mod valide.
+    #[serde(skip)]
+    pub manifest: Option<Arc<Manifest>>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -31,6 +43,12 @@ pub struct Mod {
     pub source: Source,
     pub enabled: bool,
     pub info: ModInfo,
+    /// La release dont vient le mod ; `None` pour un zip importé à la main.
+    #[serde(default)]
+    pub release: Option<Version>,
+    /// Options changées par l'utilisateur.
+    #[serde(default)]
+    pub options: OptionValues,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -84,7 +102,36 @@ impl Library {
 
     pub fn add_mod(&mut self, source: Source, info: ModInfo, enabled: bool) -> ModId {
         let id = self.new_id();
-        self.mods.push(Mod { id, source, enabled, info });
+        self.mods.push(Mod {
+            id,
+            source,
+            enabled,
+            info,
+            release: None,
+            options: OptionValues::new(),
+        });
+        id
+    }
+
+    /// L'identifiant que recevra le prochain mod ajouté.
+    pub fn next_free_id(&self) -> ModId {
+        self.next_id + 1
+    }
+
+    /// Le mod qui porte cet `id` dans son `mod.toml`.
+    pub fn find(&self, id: &str) -> Option<&Mod> {
+        self.mods.iter().find(|m| m.info.manifest.as_ref().is_some_and(|found| found.id == id))
+    }
+
+    /// Ajoute un mod ou met à jour celui de même `id`, sans toucher à son état, à ses
+    /// options ni à ses packs.
+    pub fn put(&mut self, info: ModInfo, release: Option<Version>) -> ModId {
+        let known = info.manifest.as_ref().and_then(|new| self.find(&new.id)).map(|m| m.id);
+        let id = known.unwrap_or_else(|| self.add_mod(Source::Archive, ModInfo::default(), true));
+        if let Some(m) = self.get_mut(id) {
+            m.info = info;
+            m.release = release;
+        }
         id
     }
 
@@ -99,12 +146,8 @@ impl Library {
         self.mods.iter().find(|m| m.id == id)
     }
 
-    /// Un mod déjà importé sous le même nom : le réimporter le met à jour.
-    pub fn find_archive(&mut self, name: &str) -> Option<&mut Mod> {
-        let name = name.to_lowercase();
-        self.mods
-            .iter_mut()
-            .find(|m| m.source == Source::Archive && m.info.name.to_lowercase() == name)
+    pub fn get_mut(&mut self, id: ModId) -> Option<&mut Mod> {
+        self.mods.iter_mut().find(|m| m.id == id)
     }
 
     pub fn set_enabled(&mut self, ids: &[ModId], enabled: bool) {

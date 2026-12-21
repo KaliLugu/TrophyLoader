@@ -1,14 +1,16 @@
-use std::fs;
+use std::{fs, sync::atomic::Ordering};
 
 use eframe::egui::{
-    self, vec2, Align, Align2, CentralPanel, Color32, Event, Frame, Id, LayerId, Layout, Margin,
-    Order, Rect, Response, Sense, SidePanel, Ui, WidgetInfo, WidgetType,
+    self, vec2, Align, Align2, CentralPanel, Color32, Event, Frame, Id, Label, LayerId, Layout,
+    Margin, Order, Rect, Response, RichText, Sense, SidePanel, TopBottomPanel, Ui, WidgetInfo,
+    WidgetType,
 };
 
 use crate::{
     i18n::{fill, set_lang, tx},
     images::{self, Banner},
     import::Importer,
+    installer::Installer,
     library::{ModId, Source},
     pages::{
         explore::ExplorePage,
@@ -17,6 +19,8 @@ use crate::{
         mod_page::{Action, ModPage},
         settings,
     },
+    release::{self, Updater},
+    self_update::SelfUpdater,
     storage::{self, State},
     theme, widgets,
 };
@@ -37,6 +41,9 @@ pub struct App {
     saved: String,
     banner: Banner,
     importer: Importer,
+    updater: Updater,
+    self_updater: SelfUpdater,
+    installer: Installer,
     home: HomePage,
     explore: ExplorePage,
     mod_page: ModPage,
@@ -53,6 +60,9 @@ impl App {
             saved: String::new(),
             banner: Banner::load(ctx),
             importer: Importer::default(),
+            updater: Updater::default(),
+            self_updater: SelfUpdater::start(ctx),
+            installer: Installer::default(),
             home: HomePage::default(),
             explore: ExplorePage::default(),
             mod_page: ModPage::default(),
@@ -107,13 +117,13 @@ impl App {
     /// L'entrée Ghostrider reprend la bannière en vignette, si elle est disponible.
     fn ghostrider_item(&mut self, ui: &mut Ui) {
         let Some(banner) = self.banner.get().cloned() else {
-            return self.nav_item(ui, Page::Ghostrider, ghostrider::NAME);
+            return self.nav_item(ui, Page::Ghostrider, release::NAME);
         };
         let width = ui.available_width();
         let image = images::fit(&banner, vec2(width, 170.0));
         let (rect, response) = ui.allocate_exact_size(vec2(width, image.y + 36.0), Sense::click());
         let (picture, label) = rect.split_top_bottom_at_y(rect.bottom() - 36.0);
-        self.nav_label(ui, Page::Ghostrider, ghostrider::NAME, rect, label, &response);
+        self.nav_label(ui, Page::Ghostrider, release::NAME, rect, label, &response);
         images::paint(ui, &banner, picture);
     }
 
@@ -163,10 +173,63 @@ impl App {
                 Some(Action::Uninstall) => self.uninstall(id),
                 None => {}
             },
-            Page::Explore => self.explore.show(ui),
-            Page::Ghostrider => ghostrider::show(ui, self.banner.get()),
-            Page::Settings => settings::show(ui, settings),
+            Page::Explore => self.explore.show(ui, library),
+            Page::Ghostrider => ghostrider::show(ui, self.banner.get(), library, &mut self.updater),
+            Page::Settings => settings::show(ui, settings, self.installer.found),
         }
+    }
+
+    /// En bas de toutes les pages, quand le jeu n'est pas à jour avec la bibliothèque.
+    fn apply_bar(&mut self, ctx: &egui::Context) {
+        let pending = self.installer.pending(&self.state.library);
+        if !pending && self.installer.progress().is_none() && self.installer.outcome.is_none() {
+            return;
+        }
+        let frame = Frame::new().fill(theme::POPUP).inner_margin(Margin::symmetric(28, 12));
+        TopBottomPanel::bottom("apply").frame(frame).show(ctx, |ui| {
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let mut text = RichText::new(tx().pending);
+                if let Some(progress) = self.installer.progress() {
+                    let all = progress.total.load(Ordering::Relaxed);
+                    let n = progress.done.load(Ordering::Relaxed);
+                    text = RichText::new(match all {
+                        0 => tx().preparing.to_owned(),
+                        _ => {
+                            fill(tx().applying, &[("n", &n.to_string()), ("all", &all.to_string())])
+                        }
+                    });
+                    ui.spinner();
+                } else if !self.installer.found && self.installer.outcome.is_none() {
+                    text = RichText::new(tx().choose_game);
+                    if self.page != Page::Settings && ui.button(tx().settings).clicked() {
+                        self.go(Page::Settings);
+                    }
+                } else {
+                    let mut close = false;
+                    if pending && widgets::primary_button(ui, tx().apply).clicked() {
+                        self.installer.start(ui.ctx(), &self.state.library);
+                    }
+                    match &self.installer.outcome {
+                        Some(Err(error)) => {
+                            text = RichText::new(error).color(theme::ERROR);
+                            close = ui.button(tx().close).clicked();
+                        }
+                        Some(Ok(lines)) if !pending => {
+                            text = RichText::new(lines.join("\n"));
+                            close = ui.button(tx().close).clicked();
+                        }
+                        _ => {}
+                    }
+                    if close {
+                        self.installer.outcome = None;
+                    }
+                }
+                ui.add_space(12.0);
+                ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                    ui.add(Label::new(text).wrap());
+                });
+            });
+        });
     }
 
     /// Un .zip déposé n'importe où dans la fenêtre est importé.
@@ -206,12 +269,17 @@ impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.dropped_files(ctx);
         let mut changed = self.importer.poll(&mut self.state.library);
+        changed |= self.updater.poll(&mut self.state.library);
+        changed |= self.explore.poll(&mut self.state.library);
+        self.installer.update(&self.state.settings.game_folder);
 
         SidePanel::left("sidebar")
             .exact_width(212.0)
             .resizable(false)
             .frame(Frame::new().fill(theme::BG))
             .show(ctx, |ui| self.sidebar(ui));
+
+        self.apply_bar(ctx);
 
         let margin = match self.page {
             Page::Ghostrider => Margin::ZERO,
@@ -220,6 +288,8 @@ impl eframe::App for App {
         CentralPanel::default()
             .frame(Frame::new().fill(theme::BG).inner_margin(margin))
             .show(ctx, |ui| self.central(ui));
+
+        self.self_updater.show(ctx);
 
         // Inutile de comparer l'état à chaque mouvement de souris.
         changed |= ctx.input(|i| {
@@ -231,6 +301,7 @@ impl eframe::App for App {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.installer.wait();
         self.save_if_changed();
     }
 }

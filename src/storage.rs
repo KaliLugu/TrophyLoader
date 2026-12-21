@@ -6,6 +6,7 @@ use std::{fs, io, path::PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    archive,
     i18n::Lang,
     library::{Library, ModId, Source},
 };
@@ -50,6 +51,7 @@ pub fn load() -> State {
             Ok(mut state) => {
                 state.library.remove_samples();
                 forget_missing_archives(&mut state.library);
+                read_manifests(&mut state.library);
                 return state;
             }
             // On garde le fichier abîmé de côté plutôt que de l'écraser.
@@ -68,6 +70,15 @@ fn forget_missing_archives(library: &mut Library) {
         .collect();
     for id in missing {
         library.remove_mod(id);
+    }
+}
+
+/// Les manifestes ne sont pas dans `state.json` : le zip fait foi.
+fn read_manifests(library: &mut Library) {
+    for m in &mut library.mods {
+        if let Ok(info) = archive::read_info(&archive_path(m.id)) {
+            m.info = info;
+        }
     }
 }
 
