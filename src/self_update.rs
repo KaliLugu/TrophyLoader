@@ -57,6 +57,9 @@ impl SelfUpdater {
     /// Lance la vérification en arrière-plan. Hors ligne ou sans release : rien ne s'affiche.
     pub fn start(ctx: &egui::Context) -> Self {
         let _ = EXE.set(env::current_exe().and_then(fs::canonicalize).map_err(|e| e.to_string()));
+        if exe().is_ok_and(|exe| packaged(exe)) {
+            return Self { status: Status::Done };
+        }
         remove_leftover();
         let (sender, receiver) = channel();
         let ctx = ctx.clone();
@@ -241,6 +244,12 @@ fn exe() -> Result<&'static PathBuf, String> {
     EXE.get().ok_or_else(|| "current_exe".to_owned())?.as_ref().map_err(Clone::clone)
 }
 
+/// Installé par un gestionnaire de paquets (AUR…) : c'est lui qui fait les mises à jour,
+/// et l'exécutable n'est de toute façon pas modifiable par l'utilisateur.
+fn packaged(exe: &Path) -> bool {
+    cfg!(unix) && exe.starts_with("/usr")
+}
+
 /// L'ancien exécutable, mis de côté sous Windows où on ne peut pas écraser un .exe lancé.
 fn old_path(exe: &Path) -> PathBuf {
     exe.with_extension("old")
@@ -297,6 +306,14 @@ mod tests {
         {"name": "trophy-loader-windows-x86_64.exe", "size": 5, "browser_download_url": "w"},
         {"name": "trophy-loader-linux-x86_64", "size": 7, "browser_download_url": "l",
          "digest": "sha256:abc"}]}"#;
+
+    #[test]
+    #[cfg(unix)]
+    fn packaged_installs_do_not_update_themselves() {
+        assert!(packaged(Path::new("/usr/bin/trophy-loader")));
+        assert!(!packaged(Path::new("/home/a/.local/bin/trophy-loader")));
+        assert!(!packaged(Path::new("/usrlocal/trophy-loader")));
+    }
 
     #[test]
     fn offers_only_a_newer_release_for_this_platform() {

@@ -1,0 +1,30 @@
+# Maintainer: Adrien Besnier <email>
+pkgname=trophy-loader-bin
+_name=trophy-loader
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Mod manager for TT Isle of Man: Ride on the Edge 3 (prebuilt binary)"
+arch=('x86_64')
+url="https://github.com/KaliLugu/TrophyLoader"
+license=('MIT' 'OFL-1.1')
+depends=('gcc-libs' 'glibc' 'gtk3' 'libxkbcommon' 'wayland' 'libglvnd' 'hicolor-icon-theme')
+provides=("$_name=$pkgver")
+conflicts=("$_name")
+options=('!strip' '!debug')
+_raw="https://raw.githubusercontent.com/KaliLugu/TrophyLoader/v$pkgver"
+source=("$_name-$pkgver::$url/releases/download/v$pkgver/$_name-linux-x86_64"
+        "$_name-$pkgver.desktop::$_raw/assets/$_name.desktop"
+        "$_name-$pkgver.png::$_raw/assets/icon.png"
+        "$_name-$pkgver.svg::$_raw/assets/icon.svg"
+        "LICENSE-$pkgver::$_raw/LICENSE"
+        "OFL-$pkgver.txt::$_raw/assets/fonts/OFL.txt")
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm755 "$_name-$pkgver" "$pkgdir/usr/bin/$_name"
+  install -Dm644 "$_name-$pkgver.desktop" "$pkgdir/usr/share/applications/$_name.desktop"
+  install -Dm644 "$_name-$pkgver.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/$_name.png"
+  install -Dm644 "$_name-$pkgver.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/$_name.svg"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "OFL-$pkgver.txt" "$pkgdir/usr/share/licenses/$pkgname/OFL-Archivo.txt"
+}
