@@ -24,6 +24,8 @@ pub struct Settings {
     pub lang: Lang,
     pub view: View,
     pub game_folder: String,
+    /// Choisi à la main ; vide, on cherche.
+    pub saves_folder: String,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -38,6 +40,11 @@ pub fn data_dir() -> PathBuf {
 
 pub fn mods_dir() -> PathBuf {
     data_dir().join("mods")
+}
+
+/// Les sauvegardes des parties.
+pub fn saves_dir() -> PathBuf {
+    data_dir().join("saves")
 }
 
 pub fn archive_path(id: ModId) -> PathBuf {
