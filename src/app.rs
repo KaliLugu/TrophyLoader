@@ -20,6 +20,7 @@ use crate::{
         ghostrider,
         home::HomePage,
         mod_page::{Action, ModPage},
+        saves::SavesPage,
         settings,
     },
     release::{self, Updater},
@@ -34,6 +35,7 @@ enum Page {
     Mod(ModId),
     Explore,
     Ghostrider,
+    Saves,
     Settings,
 }
 
@@ -79,6 +81,7 @@ pub struct App {
     home: HomePage,
     explore: ExplorePage,
     mod_page: ModPage,
+    saves: SavesPage,
 }
 
 impl App {
@@ -100,12 +103,16 @@ impl App {
             home: HomePage::default(),
             explore: ExplorePage::default(),
             mod_page: ModPage::default(),
+            saves: SavesPage::default(),
         }
     }
 
     fn go(&mut self, page: Page) {
         if self.page != page {
             self.mod_page = ModPage::default();
+            if page == Page::Saves {
+                self.saves.reload();
+            }
             self.page = page;
         }
     }
@@ -177,6 +184,7 @@ impl App {
         );
         self.nav_item(ui, Page::Home, tx().home);
         self.nav_item(ui, Page::Explore, tx().explore);
+        self.nav_item(ui, Page::Saves, tx().saves);
         ui.add_space(22.0);
         self.ghostrider_item(ui);
 
@@ -253,6 +261,7 @@ impl App {
             },
             Page::Explore => self.explore.show(ui, library),
             Page::Ghostrider => ghostrider::show(ui, self.banner.get(), library, &mut self.updater),
+            Page::Saves => self.saves.show(ui, settings),
             Page::Settings => {
                 settings::show(ui, settings, &mut self.launcher, self.installer.found)
             }
@@ -386,6 +395,7 @@ impl eframe::App for App {
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.installer.wait();
+        self.saves.wait();
         self.save_if_changed();
     }
 }

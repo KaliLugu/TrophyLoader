@@ -21,6 +21,7 @@ mod net;
 mod pages;
 mod pkg;
 mod release;
+mod saves;
 mod self_update;
 mod setup;
 mod storage;
