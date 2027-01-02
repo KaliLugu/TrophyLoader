@@ -21,6 +21,7 @@
 - **A mod catalog**: bikes, liveries, tracks… Pick one, click Install, you're ready.
 - **Your library**: turn each mod on or off in one click, without ever touching the game files by hand.
 - **Easy to undo**: the game's original files are backed up, so you can turn everything off whenever you want.
+- **Your saves, safe**: back them up before trying a mod, restore them in two clicks.
 - **Mods from anywhere**: drop a `.zip` into the window to add it.
 - **Always up to date**: the launcher tells you when a mod, or Trophy Loader itself, has a new version.
 - **The Ghostrider mod** one click away: a black GSX-R with no rider aids, on a long motorway.

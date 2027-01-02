@@ -21,6 +21,7 @@
 - **Un catalogue de mods** : motos, livrées, circuits… Choisis, clique sur Installer, c'est prêt.
 - **Ta bibliothèque** : active ou désactive chaque mod d'un clic, sans jamais toucher aux fichiers du jeu à la main.
 - **Retour arrière facile** : les fichiers d'origine du jeu sont sauvegardés, tu peux tout désactiver quand tu veux.
+- **Tes parties à l'abri** : sauvegarde-les avant d'essayer un mod, remets-les en deux clics.
 - **Des mods depuis n'importe où** : glisse un `.zip` dans la fenêtre pour l'ajouter.
 - **Toujours à jour** : le launcher te prévient quand un mod ou Trophy Loader lui-même a une nouvelle version.
 - **Le Ghostrider mod** à portée de clic : une GSX-R noire sans assistance sur une grande autoroute.
