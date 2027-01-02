@@ -121,6 +121,23 @@ impl ExplorePage {
         }
     }
 
+    /// Le mod dont la page est ouverte.
+    pub fn opened(&self) -> Option<&Entry> {
+        self.open.as_ref().map(|(entry, _)| entry)
+    }
+
+    /// Ouvre la page d'un mod, ou revient à la liste.
+    pub fn open(&mut self, ctx: &egui::Context, entry: Option<Entry>) {
+        if self.opened().map(|e| &e.id) == entry.as_ref().map(|e| &e.id) {
+            return;
+        }
+        self.open = entry.map(|entry| {
+            let wanted = entry.clone();
+            let info = background(ctx, move |ctx| catalog::details(ctx, &wanted));
+            (entry, Info::Loading(info))
+        });
+    }
+
     fn install(&mut self, ctx: &egui::Context, id: String, library: &Library) {
         let Index::Ready(entries) = &self.index else { return };
         let zips = catalog::downloads(entries, &id, library);
@@ -192,10 +209,8 @@ impl ExplorePage {
             }
         });
 
-        if let Some(entry) = open {
-            let wanted = entry.clone();
-            let info = background(ui.ctx(), move |ctx| catalog::details(ctx, &wanted));
-            self.open = Some((entry, Info::Loading(info)));
+        if open.is_some() {
+            self.open(ui.ctx(), open);
         }
         if refresh {
             self.index = Index::Idle;

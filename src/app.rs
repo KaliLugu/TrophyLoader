@@ -2,15 +2,18 @@ use std::{fs, sync::atomic::Ordering};
 
 use eframe::egui::{
     self, vec2, Align, Align2, CentralPanel, Color32, Event, Frame, Id, Label, LayerId, Layout,
-    Margin, Order, Rect, Response, RichText, Sense, SidePanel, TopBottomPanel, Ui, WidgetInfo,
-    WidgetType,
+    Margin, Order, PointerButton, Rect, Response, RichText, Sense, SidePanel, TopBottomPanel, Ui,
+    WidgetInfo, WidgetType,
 };
 
 use crate::{
+    catalog::Entry,
+    history::History,
     i18n::{fill, set_lang, tx},
     images::{self, Banner},
     import::Importer,
     installer::Installer,
+    launcher::Launcher,
     library::{ModId, Source},
     pages::{
         explore::ExplorePage,
@@ -34,8 +37,36 @@ enum Page {
     Settings,
 }
 
+/// Un endroit où les boutons de la souris peuvent ramener.
+struct Place {
+    page: Page,
+    /// Dans Explorer, le mod dont la page est ouverte.
+    entry: Option<Entry>,
+}
+
+impl PartialEq for Place {
+    fn eq(&self, other: &Self) -> bool {
+        let id = |place: &Self| place.entry.as_ref().map(|entry| entry.id.clone());
+        self.page == other.page && id(self) == id(other)
+    }
+}
+
+impl Place {
+    /// La page où mène le bouton « Retour » de celle-ci.
+    fn parent(&self) -> Option<Self> {
+        match self.page {
+            Page::Mod(_) => Some(Self { page: Page::Home, entry: None }),
+            Page::Explore if self.entry.is_some() => {
+                Some(Self { page: Page::Explore, entry: None })
+            }
+            _ => None,
+        }
+    }
+}
+
 pub struct App {
     page: Page,
+    history: History<Place>,
     state: State,
     /// Dernier état écrit sur le disque.
     saved: String,
@@ -44,6 +75,7 @@ pub struct App {
     updater: Updater,
     self_updater: SelfUpdater,
     installer: Installer,
+    launcher: Launcher,
     home: HomePage,
     explore: ExplorePage,
     mod_page: ModPage,
@@ -56,6 +88,7 @@ impl App {
         set_lang(state.settings.lang);
         Self {
             page: Page::Home,
+            history: History::default(),
             state,
             saved: String::new(),
             banner: Banner::load(ctx),
@@ -63,6 +96,7 @@ impl App {
             updater: Updater::default(),
             self_updater: SelfUpdater::start(ctx),
             installer: Installer::default(),
+            launcher: Launcher::new(),
             home: HomePage::default(),
             explore: ExplorePage::default(),
             mod_page: ModPage::default(),
@@ -73,6 +107,50 @@ impl App {
         if self.page != page {
             self.mod_page = ModPage::default();
             self.page = page;
+        }
+    }
+
+    fn place(&self) -> Place {
+        let entry = match self.page {
+            Page::Explore => self.explore.opened().cloned(),
+            _ => None,
+        };
+        Place { page: self.page, entry }
+    }
+
+    /// Les boutons « précédent » et « suivant » de la souris.
+    fn mouse_navigation(&mut self, ctx: &egui::Context) {
+        // Une question est posée : on y répond d'abord.
+        if ctx.memory(|m| m.top_modal_layer().is_some()) {
+            return;
+        }
+        let (back, forward) = ctx.input(|i| {
+            let pressed = |button| i.pointer.button_pressed(button);
+            (pressed(PointerButton::Extra1), pressed(PointerButton::Extra2))
+        });
+        if back == forward {
+            return;
+        }
+        let library = &self.state.library;
+        let exists = |place: &Place| match place.page {
+            Page::Mod(id) => library.get(id).is_some(),
+            _ => true,
+        };
+        if let Some(place) = self.history.step(forward, self.place(), exists) {
+            if place.page == Page::Explore {
+                self.explore.open(ctx, place.entry);
+            }
+            self.go(place.page);
+        }
+    }
+
+    /// Retient `from` si on a changé de page depuis.
+    fn remember(&mut self, from: Place) {
+        let here = self.place();
+        if from.parent().as_ref() == Some(&here) {
+            self.history.up(from, &here);
+        } else if from != here {
+            self.history.visit(from);
         }
     }
 
@@ -175,7 +253,9 @@ impl App {
             },
             Page::Explore => self.explore.show(ui, library),
             Page::Ghostrider => ghostrider::show(ui, self.banner.get(), library, &mut self.updater),
-            Page::Settings => settings::show(ui, settings, self.installer.found),
+            Page::Settings => {
+                settings::show(ui, settings, &mut self.launcher, self.installer.found)
+            }
         }
     }
 
@@ -267,6 +347,8 @@ impl App {
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.mouse_navigation(ctx);
+        let from = self.place();
         self.dropped_files(ctx);
         let mut changed = self.importer.poll(&mut self.state.library);
         changed |= self.updater.poll(&mut self.state.library);
@@ -288,6 +370,8 @@ impl eframe::App for App {
         CentralPanel::default()
             .frame(Frame::new().fill(theme::BG).inner_margin(margin))
             .show(ctx, |ui| self.central(ui));
+
+        self.remember(from);
 
         self.self_updater.show(ctx);
 

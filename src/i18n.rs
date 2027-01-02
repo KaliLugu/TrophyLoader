@@ -129,12 +129,19 @@ texts! {
     db_unreachable: "Impossible de joindre la base de mods", "Couldn't reach the mod database";
     retry: "Réessayer", "Retry";
 
+    section_game: "Jeu", "Game";
+    section_app: "Application", "Application";
     game_folder: "Dossier de Tourist Trophy 3", "Tourist Trophy 3 folder";
+    game_folder_help: "Le dossier qui contient TT3.exe.", "The folder that contains TT3.exe.";
     game_folder_hint: "Aucun dossier choisi", "No folder selected";
     browse: "Parcourir", "Browse";
     folder_not_game: "TT3.exe n'est pas dans ce dossier.", "TT3.exe isn't in this folder.";
     folder_missing: "Ce dossier n'existe pas.", "This folder doesn't exist.";
     language: "Langue", "Language";
+    shortcut: "Raccourci", "Shortcut";
+    shortcut_create: "Créer", "Create";
+    shortcut_remove: "Retirer", "Remove";
+    err_shortcut: "Impossible de modifier le raccourci : {err}", "Couldn't change the shortcut: {err}";
 
     ghost_text: "Une GSX-R noire, sans assistance, sur une grande autoroute travaillée comme les autoroutes européennes. Tout se passe sur le sec.", "A black GSX-R with no rider aids, on a long motorway modelled on real European ones. Dry roads only.";
     checking: "Vérification…", "Checking…";

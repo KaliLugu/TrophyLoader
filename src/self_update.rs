@@ -237,7 +237,7 @@ fn parse(json: &[u8], current: &str, wanted: &str) -> Option<Release> {
 /// l'exécutable remplacé.
 static EXE: OnceLock<Result<PathBuf, String>> = OnceLock::new();
 
-fn exe() -> Result<&'static PathBuf, String> {
+pub fn exe() -> Result<&'static PathBuf, String> {
     EXE.get().ok_or_else(|| "current_exe".to_owned())?.as_ref().map_err(Clone::clone)
 }
 
