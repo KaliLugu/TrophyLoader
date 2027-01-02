@@ -12,7 +12,7 @@
 [![Téléchargements](https://img.shields.io/github/downloads/KaliLugu/TrophyLoader/total?label=t%C3%A9l%C3%A9chargements)](https://github.com/KaliLugu/TrophyLoader/releases)
 [![Dernière version](https://img.shields.io/github/v/release/KaliLugu/TrophyLoader?label=version)](https://github.com/KaliLugu/TrophyLoader/releases/latest)
 
-### [⬇ Windows](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-windows-x86_64.exe) · [⬇ Linux](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-linux-x86_64)
+### [⬇ Windows](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-windows-x86_64-setup.exe) · [⬇ Linux](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-linux-x86_64)
 
 </div>
 
@@ -30,15 +30,17 @@
 
 ### Windows
 
-1. Télécharge [`trophy-loader-windows-x86_64.exe`](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-windows-x86_64.exe).
-2. Range-le où tu veux (par exemple dans un dossier `Trophy Loader`) et lance-le.
+1. Télécharge l'installeur [`trophy-loader-windows-x86_64-setup.exe`](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-windows-x86_64-setup.exe).
+2. Lance-le : il installe Trophy Loader pour ton utilisateur uniquement, sans droits administrateur, et l'ajoute au menu Démarrer.
 
 Si Windows affiche « Windows a protégé votre ordinateur », clique sur **Informations complémentaires** puis **Exécuter quand même** : le programme n'est pas signé, c'est normal pour un projet amateur.
+
+Tu préfères ne rien installer ? Télécharge plutôt [`trophy-loader-windows-x86_64.exe`](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-windows-x86_64.exe), range-le où tu veux et lance-le. Pour l'ajouter au menu Démarrer, clique sur **Créer un raccourci** dans **Paramètres**.
 
 ### Linux (Steam / Proton)
 
 1. Télécharge [`trophy-loader-linux-x86_64`](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-linux-x86_64).
-2. Rends-le exécutable (clic droit → Propriétés → « Autoriser l'exécution », ou `chmod +x trophy-loader-linux-x86_64`) et lance-le.
+2. Rends-le exécutable (clic droit → Propriétés → « Autoriser l'exécution », ou `chmod +x trophy-loader-linux-x86_64`) et lance-le. Pour le retrouver dans le menu des applications, clique sur **Créer un raccourci** dans **Paramètres**.
 3. Pour les mods qui ajoutent du code au jeu (comme le Ghostrider mod), dans Steam : clic droit sur le jeu → Propriétés → Options de lancement, et colle :
    ```
    WINEDLLOVERRIDES="dinput8=n,b" %command%

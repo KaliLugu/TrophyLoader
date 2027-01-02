@@ -12,7 +12,7 @@
 [![Downloads](https://img.shields.io/github/downloads/KaliLugu/TrophyLoader/total?label=downloads)](https://github.com/KaliLugu/TrophyLoader/releases)
 [![Latest version](https://img.shields.io/github/v/release/KaliLugu/TrophyLoader?label=version)](https://github.com/KaliLugu/TrophyLoader/releases/latest)
 
-### [⬇ Windows](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-windows-x86_64.exe) · [⬇ Linux](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-linux-x86_64)
+### [⬇ Windows](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-windows-x86_64-setup.exe) · [⬇ Linux](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-linux-x86_64)
 
 </div>
 
@@ -30,15 +30,17 @@
 
 ### Windows
 
-1. Download [`trophy-loader-windows-x86_64.exe`](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-windows-x86_64.exe).
-2. Put it wherever you like (for example in a `Trophy Loader` folder) and run it.
+1. Download the installer [`trophy-loader-windows-x86_64-setup.exe`](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-windows-x86_64-setup.exe).
+2. Run it: it installs Trophy Loader for your user only, without administrator rights, and adds it to the Start menu.
 
 If Windows shows "Windows protected your PC", click **More info** then **Run anyway**: the program isn't signed, which is normal for a hobby project.
+
+Prefer not to install anything? Download [`trophy-loader-windows-x86_64.exe`](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-windows-x86_64.exe) instead, put it wherever you like and run it. To add it to the Start menu, click **Create a shortcut** in **Settings**.
 
 ### Linux (Steam / Proton)
 
 1. Download [`trophy-loader-linux-x86_64`](https://github.com/KaliLugu/TrophyLoader/releases/latest/download/trophy-loader-linux-x86_64).
-2. Make it executable (right click → Properties → "Allow executing as program", or `chmod +x trophy-loader-linux-x86_64`) and run it.
+2. Make it executable (right click → Properties → "Allow executing as program", or `chmod +x trophy-loader-linux-x86_64`) and run it. To find it in your application menu, click **Create a shortcut** in **Settings**.
 3. For mods that add code to the game (like the Ghostrider mod), in Steam: right click the game → Properties → Launch options, and paste:
    ```
    WINEDLLOVERRIDES="dinput8=n,b" %command%

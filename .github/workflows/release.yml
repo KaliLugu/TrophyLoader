@@ -62,10 +62,24 @@ jobs:
           mkdir dist
           cp "target/release/${{ matrix.binary }}" "dist/${{ matrix.asset }}"
 
+      - name: Installeur Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            $dir = "${env:ProgramFiles(x86)}\Inno Setup 6"
+            if (-not (Test-Path "$dir\ISCC.exe")) { choco install innosetup --no-progress -y }
+            $env:PATH += ";$dir"
+          }
+          iscc "/DAppVersion=$($env:TAG.TrimStart('v'))" packaging\windows\trophy-loader.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.asset }}
-          path: dist/${{ matrix.asset }}
+          path: dist/
           if-no-files-found: error
 
   publish:
