@@ -565,7 +565,9 @@ mod tests {
     fn finds_saves_in_every_steam_library() {
         let fake = Fake::new("steam");
         let library = fake.0.join("jeux");
-        let vdf = format!("\"0\"\n{{\n\t\t\"path\"\t\t\"{}\"\n}}", library.display());
+        // Steam double les `\` des chemins Windows.
+        let path = library.display().to_string().replace('\\', "\\\\");
+        let vdf = format!("\"0\"\n{{\n\t\t\"path\"\t\t\"{path}\"\n}}");
         fake.write("home/.local/share/Steam/steamapps/libraryfolders.vdf", &vdf);
         let users = |steam: &str, prefix: &str, rest: &str| {
             fake.write(
