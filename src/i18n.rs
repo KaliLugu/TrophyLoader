@@ -42,6 +42,7 @@ macro_rules! texts {
 texts! {
     home: "Accueil", "Home";
     explore: "Explorer", "Explore";
+    saves: "Sauvegardes", "Saves";
     settings: "Paramètres", "Settings";
 
     mods: "Mods", "Mods";
@@ -129,6 +130,25 @@ texts! {
     db_unreachable: "Impossible de joindre la base de mods", "Couldn't reach the mod database";
     retry: "Réessayer", "Retry";
 
+    saves_help: "Copie tes parties avant d'essayer un mod, et remets-les si quelque chose tourne mal.", "Copy your saves before trying a mod, and put them back if something goes wrong.";
+    saves_folder: "Dossier de tes parties", "Your saves folder";
+    saves_none_found: "Parties introuvables. Lance le jeu une fois, ou choisis le dossier qui contient SAVEDATA.", "No saves found. Start the game once, or choose the folder that contains SAVEDATA.";
+    saves_several: "Plusieurs dossiers de parties trouvés. Choisis le bon.", "Several saves folders found. Pick the right one.";
+    saves_refused: "Ce dossier ne contient pas de parties : il doit contenir un dossier SAVEDATA.", "This folder has no saves: it must contain a SAVEDATA folder.";
+    search_again: "Rechercher à nouveau", "Search again";
+    backup_name: "Nom (facultatif)", "Name (optional)";
+    backup_now: "Sauvegarder", "Back up";
+    backup_done: "Parties sauvegardées et vérifiées.", "Saves backed up and verified.";
+    backups_none: "Aucune sauvegarde pour l'instant.", "No backups yet.";
+    backups_where: "Sauvegardes rangées dans {path}", "Backups are kept in {path}";
+    restore: "Restaurer", "Restore";
+    restore_q: "Remettre « {name} » ?", "Restore “{name}”?";
+    restore_help: "Tes parties actuelles seront remplacées. Elles sont d'abord mises dans une nouvelle sauvegarde.", "Your current saves will be replaced. They are first put into a new backup.";
+    restore_done: "Parties remises. Si Steam propose de choisir, garde les fichiers locaux.", "Saves restored. If Steam asks, keep the local files.";
+    delete_backup_help: "Cette sauvegarde sera perdue. Tes parties actuelles ne changent pas.", "This backup will be lost. Your current saves don't change.";
+    before_restore: "avant de remettre « {name} »", "before restoring “{name}”";
+    working: "Copie en cours…", "Copying…";
+
     section_game: "Jeu", "Game";
     section_app: "Application", "Application";
     game_folder: "Dossier de Tourist Trophy 3", "Tourist Trophy 3 folder";
@@ -191,6 +211,14 @@ texts! {
     err_changed: "Le fichier de l'auteur n'est plus celui annoncé. Réessaie plus tard, le temps que la base se mette à jour.", "The author's file is no longer the announced one. Try again later, once the database has caught up.";
     err_details: "Impossible de lire la présentation du mod : {err}", "Couldn't read the mod's presentation: {err}";
     err_download: "Téléchargement interrompu : {err}", "Download failed: {err}";
+    err_saves_running: "Ferme le jeu avant de toucher aux parties.", "Close the game before touching the saves.";
+    err_no_saves: "Il n'y a aucune partie dans {path}.", "There are no saves in {path}.";
+    err_backup: "La sauvegarde a échoué, rien n'a été gardé : {err}", "The backup failed, nothing was kept: {err}";
+    err_restore: "La restauration a échoué : {err}", "The restore failed: {err}";
+    err_delete_backup: "Impossible de supprimer la sauvegarde : {err}", "Couldn't delete the backup: {err}";
+    err_saves_changed: "les parties ont changé pendant la copie", "the saves changed during the copy";
+    err_saves_too_big: "plus de 1 Go, ce ne sont pas des parties", "over 1 GB, these aren't saves";
+    err_backup_empty: "elle ne contient aucune partie", "it contains no saves";
     err_save: "Impossible d'enregistrer : {err}", "Couldn't save: {err}";
 }
 
